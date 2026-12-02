@@ -1,0 +1,89 @@
+main {
+  max-width: 1100px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+h1 {
+  font-size: 28px;
+}
+h2 {
+  font-size: 21px;
+  margin-top: 0;
+}
+section {
+  padding: 20px 0;
+  border-bottom: 1px solid #ccc;
+}
+p {
+  margin: 10px 0;
+}
+.form-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 16px 0;
+}
+label {
+  display: block;
+}
+.error {
+  display: block;
+}
+.form-actions,
+.row-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.category-filter {
+  max-width: 300px;
+  margin-bottom: 16px;
+}
+.table-container {
+  max-width: 100%;
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+caption {
+  padding: 8px 0;
+  text-align: left;
+}
+th,
+td {
+  padding: 10px;
+  border: 1px solid #aaa;
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  background: #eee;
+}
+td:first-child {
+  min-width: 160px;
+  overflow-wrap: anywhere;
+}
+.category {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid #888;
+  color: #222;
+  white-space: nowrap;
+}
+.date,
+.value {
+  white-space: nowrap;
+}
+.value {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+  .form-fields {
+    grid-template-columns: 1fr;
+  }
+  h1 {
+    font-size: 24px;
+  }
+}

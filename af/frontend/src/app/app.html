@@ -1,0 +1,197 @@
+<main>
+  <h1>Gestor financeiro pessoal</h1>
+
+  <section aria-labelledby="summary-title">
+    <h2 id="summary-title">Resumo geral</h2>
+    @if (loading()) {
+      <p role="status">Carregando movimentações…</p>
+    } @else if (loadError()) {
+      <p class="error" role="alert">{{ loadError() }}</p>
+      <button type="button" (click)="load()">Tentar novamente</button>
+    } @else {
+      <app-summary-card label="Receitas" [value]="format(income())" />
+      <app-summary-card label="Despesas" [value]="format(expenses())" />
+      <app-summary-card label="Saldo" [value]="format(balance())" />
+    }
+  </section>
+
+  <section aria-labelledby="form-title">
+    <h2 id="form-title">{{ editingId ? 'Editar movimentação' : 'Cadastrar movimentação' }}</h2>
+    <p>Todos os campos são obrigatórios.</p>
+    <form #transactionForm="ngForm" (ngSubmit)="save(transactionForm)">
+      <div class="form-fields">
+        <label
+          >Descrição
+          <input
+            #descriptionInput
+            #description="ngModel"
+            name="description"
+            [(ngModel)]="draft.description"
+            required
+            maxlength="120"
+            [disabled]="saving()"
+            [attr.aria-invalid]="description.touched && description.invalid"
+          />
+          @if (description.touched && description.invalid) {
+            <span class="error">Informe uma descrição com até 120 caracteres.</span>
+          }
+        </label>
+        <label
+          >Tipo
+          <select name="type" [(ngModel)]="draft.type" required [disabled]="saving()">
+            <option value="income">Receita</option>
+            <option value="expense">Despesa</option>
+          </select>
+        </label>
+        <label
+          >Categoria
+          <select name="category" [(ngModel)]="draft.category" required [disabled]="saving()">
+            @for (item of categories; track item) {
+              <option [value]="item">{{ item }}</option>
+            }
+          </select>
+        </label>
+        <label
+          >Data
+          <input
+            #dateField="ngModel"
+            type="date"
+            name="date"
+            [(ngModel)]="draft.date"
+            required
+            [disabled]="saving()"
+            [attr.aria-invalid]="dateField.touched && dateField.invalid"
+          />
+          @if (dateField.touched && dateField.invalid) {
+            <span class="error">Informe uma data válida.</span>
+          }
+        </label>
+        <label
+          >Valor (R$)
+          <input
+            #amount="ngModel"
+            type="number"
+            name="amount"
+            [(ngModel)]="draft.amount"
+            required
+            min="0.01"
+            max="999999999.99"
+            step="0.01"
+            inputmode="decimal"
+            [disabled]="saving()"
+            [attr.aria-invalid]="amount.touched && amount.invalid"
+          />
+          @if (amount.touched && amount.invalid) {
+            <span class="error">Informe um valor entre R$ 0,01 e R$ 999.999.999,99.</span>
+          }
+        </label>
+      </div>
+      @if (formError()) {
+        <p class="error" role="alert">{{ formError() }}</p>
+      }
+      <div class="form-actions">
+        <button type="submit" [disabled]="saving()">
+          {{ saving() ? 'Aguarde…' : editingId ? 'Salvar alterações' : 'Cadastrar' }}
+        </button>
+        @if (editingId) {
+          <button type="button" class="secondary" (click)="cancelEdit()" [disabled]="saving()">
+            Cancelar edição
+          </button>
+        }
+      </div>
+    </form>
+    <p role="status" aria-live="polite">{{ message() }}</p>
+  </section>
+
+  <section aria-labelledby="list-title">
+    <h2 id="list-title">Movimentações</h2>
+    <label class="category-filter"
+      >Filtrar por categoria
+      <select [ngModel]="category()" (ngModelChange)="category.set($event)">
+        <option value="">Todas as categorias</option>
+        @for (item of categories; track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+    </label>
+    @if (category()) {
+      <p>A lista está filtrada. O resumo geral considera todas as movimentações.</p>
+    }
+    @if (loading()) {
+      <p>Carregando lista…</p>
+    } @else if (loadError()) {
+      <p>Lista indisponível até a conexão ser restabelecida.</p>
+    } @else if (!filtered().length) {
+      <p>
+        {{
+          category() ? 'Nenhuma movimentação nesta categoria.' : 'Nenhuma movimentação cadastrada.'
+        }}
+      </p>
+    } @else {
+      <div
+        class="table-container"
+        tabindex="0"
+        role="region"
+        aria-label="Tabela de movimentações; role para os lados em telas pequenas"
+      >
+        <table>
+          <caption>
+            {{
+              filtered().length
+            }}
+            movimentação(ões)
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Descrição</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Categoria</th>
+              <th scope="col">Data</th>
+              <th scope="col">Valor</th>
+              <th scope="col">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of filtered(); track item._id) {
+              <tr>
+                <td>{{ item.description }}</td>
+                <td>{{ item.type === 'income' ? 'Receita' : 'Despesa' }}</td>
+                <td>
+                  <span class="category" [style.background-color]="categoryColor(item.category)">{{
+                    item.category
+                  }}</span>
+                </td>
+                <td class="date">{{ date(item.date) }}</td>
+                <td class="value">
+                  {{ item.type === 'income' ? '+' : '−' }} {{ money.format(item.amount) }}
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <button
+                      type="button"
+                      class="secondary"
+                      (click)="edit(item)"
+                      [disabled]="saving()"
+                      [attr.aria-label]="'Editar ' + item.description"
+                    >
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      class="secondary delete"
+                      (click)="remove(item)"
+                      [disabled]="saving()"
+                      [attr.aria-label]="'Excluir ' + item.description"
+                    >
+                      Excluir
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</main>

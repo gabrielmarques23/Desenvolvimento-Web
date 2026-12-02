@@ -1,0 +1,64 @@
+:root {
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #fff;
+  color: #222;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #1b60a4;
+  border-radius: 3px;
+  background: #1b60a4;
+  color: #fff;
+  cursor: pointer;
+}
+button:hover {
+  background: #124a80;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+input,
+select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 8px;
+  color: #222;
+  background: #fff;
+  border: 1px solid #777;
+  border-radius: 3px;
+}
+:focus-visible {
+  outline: 3px solid #1b60a4;
+  outline-offset: 2px;
+}
+.secondary {
+  background: #fff;
+  color: #222;
+  border-color: #777;
+}
+.secondary:hover {
+  background: #eee;
+}
+.delete,
+.error {
+  color: #a02020;
+}
