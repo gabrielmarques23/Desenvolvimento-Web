@@ -1,0 +1,16 @@
+{
+  "name": "meu-financeiro",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev": "node scripts/dev.mjs",
+    "build": "npm --prefix frontend run build",
+    "test": "npm --prefix backend test",
+    "start:api": "npm --prefix backend start",
+    "start:web": "npm --prefix frontend start",
+    "db:start": "node scripts/mongo-local.mjs start",
+    "db:stop": "node scripts/mongo-local.mjs stop",
+    "db:status": "node scripts/mongo-local.mjs status"
+  }
+}
