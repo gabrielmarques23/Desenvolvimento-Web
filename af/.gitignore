@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.angular/
+coverage/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+
+# MongoDB local: binários, registros e dados pessoais
+.local/
